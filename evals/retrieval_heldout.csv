@@ -1,0 +1,13 @@
+id,roles,question,expected_doc,type
+E1,employee,¿Dónde envío la licencia médica?,licencias_medicas,exact
+E2,employee,¿Cuál es el horario de la mesa de ayuda de TI?,onboarding_ti,exact
+E3,employee,¿Cuánto es el bono de internet por teletrabajo?,teletrabajo,exact
+E4,employee,¿Se pueden acumular las vacaciones?,vacaciones,exact
+E5,hr,¿Quién aprueba las excepciones de sueldos?,politica_remuneraciones,exact
+E6,finance,¿Cuál es la inversión en tecnología aprobada?,presupuesto_2026,exact
+Y1,employee,¿Puedo tomarme días para mi luna de miel?,beneficios,synonym
+Y2,employee,¿Se puede hacer home office?,teletrabajo,synonym
+Y3,employee,"Me asaltaron y se llevaron mi notebook de trabajo, ¿qué hago?",perdida_equipos,synonym
+Y4,employee,¿Cuánto me pagan si hago un viaje de trabajo en mi propio vehículo?,viaticos,synonym
+Y5,employee,¿Hay ayuda de la empresa para mis consultas con el doctor?,beneficios,synonym
+Y6,hr,¿Cuántos trabajadores serán despedidos este semestre?,proceso_despidos,synonym

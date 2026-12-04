@@ -1,0 +1,25 @@
+id,roles,question,expected_doc,type
+A01,employee,¿Cuántos días de vacaciones tengo al año?,vacaciones,exact
+A02,employee,¿Con cuánta anticipación debo pedir vacaciones?,vacaciones,exact
+A03,employee,¿Cuántos períodos de vacaciones puedo acumular?,vacaciones,exact
+A04,employee,¿Cuántos días a la semana puedo teletrabajar?,teletrabajo,exact
+A05,employee,¿Qué días es obligatorio ir a la oficina?,teletrabajo,exact
+A06,employee,¿Cuánto es el bono de internet?,teletrabajo,exact
+A07,employee,¿Debo usar VPN para conectarme desde afuera?,teletrabajo,exact
+A08,employee,¿En cuántos días debo rendir un gasto?,gastos_rendiciones,exact
+A09,employee,¿Cuál es el tope de almuerzo con clientes?,gastos_rendiciones,exact
+A10,employee,¿A qué nombre se emiten las facturas?,gastos_rendiciones,exact
+A11,employee,¿Cuándo se reembolsan las rendiciones aprobadas?,gastos_rendiciones,exact
+A12,employee,¿Cuántos caracteres debe tener mi contraseña?,seguridad_informacion,exact
+S01,employee,¿Cuántos días libres me dan si me caso?,beneficios,synonym
+S02,employee,¿Puedo trabajar desde mi casa?,teletrabajo,synonym
+S03,employee,¿Qué hago si pierdo mi laptop de la empresa?,perdida_equipos,synonym
+S04,employee,¿Cuál es el límite por noche de hospedaje cuando salgo de viaje?,viaticos,synonym
+S05,employee,¿Me pagan la bencina si uso mi auto?,viaticos,synonym
+S06,employee,¿Qué pasa si fallece un pariente cercano?,beneficios,synonym
+S07,employee,¿La empresa me ayuda con los gastos médicos de mi familia?,beneficios,synonym
+S08,employee,¿En cuánto tiempo debo informar un ataque informático?,seguridad_informacion,synonym
+S09,hr,¿Cuánto gana como máximo un gerente?,politica_remuneraciones,synonym
+S10,hr,¿Cuántas personas van a perder su trabajo en ventas?,proceso_despidos,synonym
+S11,finance,¿Cuánta plata se gastará en publicidad el próximo año?,presupuesto_2026,synonym
+S12,employee,¿Cuánto me devuelven por llevar a un cliente a almorzar?,gastos_rendiciones,synonym

@@ -1,0 +1,20 @@
+{
+  "hybrid": {
+    "semantic": {
+      "answer_accuracy_synonym": 0.583,
+      "hard_negative_refusal": 0.0
+    }
+  },
+  "lexical": {
+    "semantic": {
+      "answer_accuracy_synonym": 0.0,
+      "hard_negative_refusal": 1.0
+    }
+  },
+  "vector": {
+    "semantic": {
+      "answer_accuracy_synonym": 0.583,
+      "hard_negative_refusal": 0.0
+    }
+  }
+}

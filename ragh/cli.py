@@ -1,0 +1,93 @@
+"""CLI.
+
+  python -m ragh ingest                        load data/corpus into Postgres (embeds every chunk)
+  python -m ragh ask "..." --role employee     ask as a role (RLS applies)
+  python -m ragh evals [--mode hybrid]         governed-answer evals (exit 1 if a threshold is missed)
+  python -m ragh bench                         recall@k: lexical vs vector vs hybrid
+  python -m ragh calibrate                     choose the cosine threshold on the calibration set
+  python -m ragh serve                         start the HTTP API (needs RAGH_API_KEYS or RAGH_DEMO_KEYS=1)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .config import MODES, VALID_ROLES, ConfigError, load_settings
+from .db import make_pool
+from .evals import ROOT, calibrate, run_bench, run_eval, update_baseline
+from .factory import build
+from .ingest import ingest
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="ragh")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    i = sub.add_parser("ingest")
+    i.add_argument("--corpus", default=str(ROOT / "data" / "corpus"))
+    a = sub.add_parser("ask")
+    a.add_argument("question")
+    a.add_argument("--role", default="employee", choices=VALID_ROLES)
+    a.add_argument("--mode", choices=MODES, default=None)
+    e = sub.add_parser("evals")
+    e.add_argument("--mode", choices=MODES, default=None)
+    e.add_argument("--write-baseline", action="store_true", help="record the metrics as the new ratchet floor")
+    e.add_argument("--force", action="store_true", help="allow lowering the baseline (document why)")
+    b = sub.add_parser("bench")
+    b.add_argument("--file", default=None, help="bench CSV (default evals/retrieval_bench.csv)")
+    sub.add_parser("calibrate")
+    sub.add_parser("serve")
+    args = p.parse_args(argv)
+
+    try:
+        settings = load_settings()
+    except ConfigError as ex:
+        print(f"configuration error: {ex}", file=sys.stderr)
+        return 2
+
+    if args.cmd == "ingest":
+        from .embeddings import make_embedder
+
+        pool = make_pool(settings.dsn_ingest)
+        try:
+            print(json.dumps(ingest(pool, make_embedder(settings.embedder, settings.embed_model, settings.embed_dim),
+                                    Path(args.corpus))))
+        finally:
+            pool.close()
+        return 0
+
+    app = build(settings)
+    try:
+        if args.cmd == "ask":
+            ans = app.assistant.ask(args.question, [args.role], user="cli", mode=args.mode)
+            print(f"[{ans.decision}] ({ans.mode}) {ans.text}")
+            for c in ans.citations:
+                print(f"  [{c['n']}] {c['ref']}  ({c['doc_id']})")
+            return 0
+        if args.cmd == "evals":
+            report = run_eval(app.assistant, mode=args.mode)
+            if args.write_baseline:
+                update_baseline(report, force=args.force)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 0 if report["passed"] else 1
+        if args.cmd == "bench":
+            print(json.dumps(run_bench(app.pool, app.embedder, settings, Path(args.file) if args.file else None), indent=2, ensure_ascii=False))
+            return 0
+        if args.cmd == "calibrate":
+            print(json.dumps(calibrate(app.pool, app.embedder), indent=2, ensure_ascii=False))
+            return 0
+        if args.cmd == "serve":
+            if not settings.api_keys:
+                print("refusing to start without API keys: set RAGH_API_KEYS (JSON) or RAGH_DEMO_KEYS=1 for a local demo",
+                      file=sys.stderr)
+                return 2
+            import uvicorn
+
+            from .api import create_app
+
+            uvicorn.run(create_app(app.assistant, settings), host="127.0.0.1", port=8000, log_level="info")
+            return 0
+    finally:
+        app.close()
+    return 0

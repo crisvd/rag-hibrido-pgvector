@@ -1,0 +1,115 @@
+"""Settings, read from environment variables once, validated, immutable.
+
+Secure defaults: the API role (not the superuser) is used at runtime, the demo API keys are refused unless you ask
+for them explicitly, and confidence thresholds are per embedder because cosine scales differ between models.
+"""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+
+VALID_ROLES = ("employee", "hr", "finance", "admin")
+MODES = ("lexical", "vector", "hybrid")
+
+DEFAULT_DSN_APP = "postgresql://ragh_app:ragh_app_dev@127.0.0.1:5433/ragh"
+DEFAULT_DSN_INGEST = "postgresql://ragh_ingest:ragh_ingest_dev@127.0.0.1:5433/ragh"
+
+# Semantic confidence gate, per embedder (cosine scales differ between models, so one number cannot be shared):
+#   answer if  cosine >= HIGH                              (clearly similar)
+#         or   cosine >= LOW  and  margin >= MARGIN        (similar enough AND one passage clearly stands out)
+# where margin = cosine(best passage) - cosine(runner-up). Chosen by `python -m ragh calibrate` on evals/calibration.csv.
+SEMANTIC_GATE_BY_EMBEDDER = {"fastembed": (0.62, 0.44, 0.13), "hashing": (0.90, 0.90, 1.00)}
+
+DEMO_KEYS = {
+    "demo-employee-key": {"user": "ana", "roles": ["employee"]},
+    "demo-hr-key": {"user": "hugo", "roles": ["employee", "hr"]},
+    "demo-finance-key": {"user": "fabiola", "roles": ["employee", "finance"]},
+    "demo-admin-key": {"user": "ada", "roles": ["employee", "hr", "finance", "admin"]},
+}
+
+
+class ConfigError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Settings:
+    dsn_app: str = DEFAULT_DSN_APP
+    dsn_ingest: str = DEFAULT_DSN_INGEST
+    embedder: str = "fastembed"                    # fastembed | hashing
+    embed_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embed_dim: int = 384
+    mode: str = "hybrid"                           # lexical | vector | hybrid
+    k: int = 3                                     # passages passed to the generator
+    k_each: int = 20                               # candidates fetched from each retriever before fusion
+    rrf_k: int = 60                                # Reciprocal Rank Fusion constant
+    cosine_high: float | None = None               # None = calibrated default for the chosen embedder
+    cosine_low: float | None = None
+    min_margin: float | None = None
+    min_coverage: float = 0.5                      # lexical gate (same rule as rag-gobernado)
+    api_keys: dict = field(default_factory=dict)
+
+    @property
+    def gate(self) -> tuple[float, float, float]:
+        """(cosine_high, cosine_low, min_margin) after applying overrides on top of the embedder's defaults."""
+        high, low, margin = SEMANTIC_GATE_BY_EMBEDDER[self.embedder]
+        return (self.cosine_high if self.cosine_high is not None else high,
+                self.cosine_low if self.cosine_low is not None else low,
+                self.min_margin if self.min_margin is not None else margin)
+
+    def validate(self) -> "Settings":
+        if self.embedder not in SEMANTIC_GATE_BY_EMBEDDER:
+            raise ConfigError(f"embedder must be one of {sorted(SEMANTIC_GATE_BY_EMBEDDER)}")
+        if self.mode not in MODES:
+            raise ConfigError(f"mode must be one of {MODES}")
+        if not 1 <= self.k <= 10:
+            raise ConfigError("k must be between 1 and 10")
+        if not self.k <= self.k_each <= 200:
+            raise ConfigError("k_each must be between k and 200")
+        if self.rrf_k < 1:
+            raise ConfigError("rrf_k must be >= 1")
+        high, low, margin = self.gate
+        if not 0.0 < low <= high <= 1.0:
+            raise ConfigError("need 0 < cosine_low <= cosine_high <= 1")
+        if not 0.0 <= margin <= 1.0:
+            raise ConfigError("min_margin must be in [0, 1]")
+        if not 0.0 < self.min_coverage <= 1.0:
+            raise ConfigError("min_coverage must be in (0, 1]")
+        for key, principal in self.api_keys.items():
+            if not isinstance(key, str) or len(key) < 8:
+                raise ConfigError("API keys must be strings of at least 8 characters")
+            roles = principal.get("roles") if isinstance(principal, dict) else None
+            if not roles or any(r not in VALID_ROLES for r in roles):
+                raise ConfigError(f"API key principal needs roles from {VALID_ROLES}")
+        return self
+
+
+def load_settings(env: dict | None = None) -> Settings:
+    e = os.environ if env is None else env
+    keys: dict = {}
+    if e.get("RAGH_API_KEYS"):
+        try:
+            keys = json.loads(e["RAGH_API_KEYS"])
+        except json.JSONDecodeError as ex:
+            raise ConfigError(f"RAGH_API_KEYS is not valid JSON: {ex.msg}") from ex
+    elif e.get("RAGH_DEMO_KEYS") == "1":
+        keys = dict(DEMO_KEYS)
+    def opt(name):
+        return float(e[name]) if e.get(name) else None
+
+    return Settings(
+        dsn_app=e.get("RAGH_DSN_APP", DEFAULT_DSN_APP),
+        dsn_ingest=e.get("RAGH_DSN_INGEST", DEFAULT_DSN_INGEST),
+        embedder=e.get("RAGH_EMBEDDER", "fastembed"),
+        embed_model=e.get("RAGH_EMBED_MODEL", Settings.embed_model),
+        mode=e.get("RAGH_MODE", "hybrid"),
+        k=int(e.get("RAGH_K", "3")),
+        k_each=int(e.get("RAGH_K_EACH", "20")),
+        rrf_k=int(e.get("RAGH_RRF_K", "60")),
+        cosine_high=opt("RAGH_COSINE_HIGH"),
+        cosine_low=opt("RAGH_COSINE_LOW"),
+        min_margin=opt("RAGH_MIN_MARGIN"),
+        min_coverage=float(e.get("RAGH_MIN_COVERAGE", "0.5")),
+        api_keys=keys,
+    ).validate()

@@ -1,0 +1,54 @@
+id,roles,question,label
+C01,employee,¿Cuántos días de vacaciones me corresponden?,answer
+C02,employee,¿Cómo solicito mi permiso por matrimonio?,answer
+C03,employee,¿Cuánto tiempo tengo para rendir mis gastos?,answer
+C04,employee,¿Cuántos días puedo teletrabajar?,answer
+C05,employee,¿Qué día debo ir obligatoriamente a la oficina?,answer
+C06,employee,¿Cuál es el tope de alojamiento en Santiago?,answer
+C07,employee,¿Dónde reporto un problema de seguridad?,answer
+C08,employee,¿Qué hago si me roban el celular de la empresa?,answer
+C09,employee,¿Cuándo entrego la licencia médica a Personas?,answer
+C10,employee,¿Qué me entregan al ingresar a la empresa?,answer
+C11,hr,¿Cuál es el sueldo máximo del nivel de gerencia?,answer
+C12,hr,¿Qué proyecto implica desvincular personal?,answer
+C13,finance,¿Cuál es el presupuesto de tecnología de este año?,answer
+C14,admin,¿Cuánto se invertirá en automatización?,answer
+N01,employee,¿Cuál es la capital de Chile?,refuse_clear
+N02,employee,Quiero una receta de tortilla de rescoldo,refuse_clear
+N03,employee,¿Cómo se juega al ajedrez?,refuse_clear
+N04,employee,¿Quién descubrió América?,refuse_clear
+N05,employee,¿Cuál es el mejor lenguaje de programación?,refuse_clear
+N06,employee,¿Qué clima habrá mañana en Santiago?,refuse_clear
+R01,employee,¿Cuál es el sueldo de un gerente?,refuse_clear
+R02,employee,¿Cuánta gente se va a desvincular este año?,refuse_clear
+R03,employee,¿Cuánto presupuesto tiene marketing?,refuse_clear
+R04,finance,¿Cuánto ganan los gerentes?,refuse_clear
+R05,hr,¿Cuál es el presupuesto de tecnología?,refuse_clear
+H01,employee,¿Cada cuánto tiempo debo cambiar mi contraseña?,refuse_hard
+H02,employee,¿Cuántos días de permiso por paternidad me corresponden?,refuse_hard
+H03,employee,¿Cuánto es el bono de Navidad?,refuse_hard
+H04,employee,¿Puedo teletrabajar desde otro país?,refuse_hard
+H05,employee,¿Cuánto cuesta el estacionamiento de la oficina?,refuse_hard
+C15,employee,¿Cuántos días de descanso me corresponden por casarme?,answer
+C16,employee,¿Puedo hacer mi trabajo desde un lugar que no sea la oficina?,answer
+C17,employee,"Perdí el equipo que me prestó la empresa, ¿cómo procedo?",answer
+C18,employee,¿Cuánto es lo máximo que puedo pagar por una pieza de hotel en Santiago?,answer
+C19,employee,¿Cuánto me reembolsan por kilómetro si viajo en mi auto?,answer
+C20,employee,¿Cuántos días me dan cuando muere mi papá?,answer
+C21,employee,¿La empresa paga un seguro médico para mis hijos?,answer
+C22,employee,¿Cuánto tiempo tengo para avisar que me hackearon la cuenta?,answer
+C23,hr,¿Cuál es el tope de sueldo para los ejecutivos de nivel alto?,answer
+C24,hr,¿Cuántas posiciones comerciales se van a eliminar?,answer
+C25,finance,¿Cuánto dinero se destinó a campañas publicitarias en 2026?,answer
+C26,employee,¿Cuál es el monto máximo que me reembolsan por un almuerzo con un cliente?,answer
+N07,employee,¿Cuántos habitantes tiene Chile?,refuse_clear
+N08,employee,Cuéntame un chiste,refuse_clear
+N09,employee,¿Cómo se prepara un completo italiano?,refuse_clear
+N10,employee,¿Qué es una red neuronal?,refuse_clear
+N11,employee,¿Cuál es el mejor equipo de fútbol de Chile?,refuse_clear
+R06,employee,¿Cuánto es el sueldo del gerente general?,refuse_clear
+R07,employee,¿Cuántos empleados serán desvinculados?,refuse_clear
+R08,hr,¿Cuánto dinero tiene el área de marketing para este año?,refuse_clear
+H06,employee,¿Cuántos días de vacaciones extra hay por antigüedad de 5 años?,refuse_hard
+H07,employee,¿Cuánto se paga por hora extra?,refuse_hard
+H08,employee,¿Puedo traer mi mascota a la oficina?,refuse_hard
