@@ -31,7 +31,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Apply the schema, roles and RLS policies
         run: psql -h 127.0.0.1 -p 5433 -U postgres -d ragh -v ON_ERROR_STOP=1 -f db/init/001_schema.sql
-      - name: Tests (deterministic embedder: no model download)
+      - name: "Tests (deterministic embedder, no model download)"
         run: python -m pytest -q
 
   semantic:
