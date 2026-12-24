@@ -45,6 +45,17 @@
 - It is **not** at the 90% I set as the target for synonym questions (58-75%). The small embedding model scores several valid synonyms at 0.39-0.43 cosine, and a threshold that low would also answer unrelated questions. A larger model or a reranker is the next experiment (see [DECISIONS](docs/DECISIONS.md#what-i-would-do-next)).
 - Semantic search trades away the lexical channel's natural refusal of "adjacent but unanswerable" questions. That is a known cost and is tracked, not hidden.
 
+## Re-ranking: tried, measured, off by default
+
+A second stage (a multilingual cross-encoder over the top 10 passages) is available with `RAGH_RERANK=crossencoder`. Measured on the same sets:
+
+| | recall@1 | MRR |
+|---|---|---|
+| held-out retrieval set (12 queries), first stage -> re-ranked | 0.75 -> **1.00** | 0.83 -> **1.00** |
+| calibration retrieval set (24 queries) | 0.875 -> **0.958** | 0.938 -> **0.979** |
+
+recall@5 was already 1.0. **The governed answers did not change** (synonyms 58% before and after): the failing questions are refused by the confidence gate, not mis-ranked. It costs about 95 ms per candidate passage. One query got worse (the model preferred a passage that shared words but not meaning). Details, the pool-size sweep, and an experiment on using its score as the gate (promising in-sample, not confirmed on held-out data): [docs/RERANKING.md](docs/RERANKING.md).
+
 ## How it works
 
 ```mermaid

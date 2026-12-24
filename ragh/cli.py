@@ -4,6 +4,7 @@
   python -m ragh ask "..." --role employee     ask as a role (RLS applies)
   python -m ragh evals [--mode hybrid]         governed-answer evals (exit 1 if a threshold is missed)
   python -m ragh bench                         recall@k: lexical vs vector vs hybrid
+  python -m ragh rerank-bench                  recall@k + MRR with vs. without the re-ranking stage
   python -m ragh calibrate                     choose the cosine threshold on the calibration set
   python -m ragh serve                         start the HTTP API (needs RAGH_API_KEYS or RAGH_DEMO_KEYS=1)
 """
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from .config import MODES, VALID_ROLES, ConfigError, load_settings
 from .db import make_pool
-from .evals import ROOT, calibrate, run_bench, run_eval, update_baseline
+from .evals import ROOT, calibrate, run_bench, run_eval, run_rerank_bench, update_baseline
 from .factory import build
 from .ingest import ingest
 
@@ -36,6 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--force", action="store_true", help="allow lowering the baseline (document why)")
     b = sub.add_parser("bench")
     b.add_argument("--file", default=None, help="bench CSV (default evals/retrieval_bench.csv)")
+    rb = sub.add_parser("rerank-bench", help="recall@k and MRR with vs. without the re-ranking stage")
+    rb.add_argument("--file", default=None, help="bench CSV (default evals/retrieval_bench.csv)")
+    rb.add_argument("--reranker", choices=("lexical", "crossencoder"), default="crossencoder")
     sub.add_parser("calibrate")
     sub.add_parser("serve")
     args = p.parse_args(argv)
@@ -73,6 +77,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if report["passed"] else 1
         if args.cmd == "bench":
             print(json.dumps(run_bench(app.pool, app.embedder, settings, Path(args.file) if args.file else None), indent=2, ensure_ascii=False))
+            return 0
+        if args.cmd == "rerank-bench":
+            from .rerank import make_reranker
+
+            rr = make_reranker(args.reranker, settings.rerank_model)
+            print(json.dumps(run_rerank_bench(app.pool, app.embedder, settings, rr, Path(args.file) if args.file else None),
+                             indent=2, ensure_ascii=False))
             return 0
         if args.cmd == "calibrate":
             print(json.dumps(calibrate(app.pool, app.embedder), indent=2, ensure_ascii=False))

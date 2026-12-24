@@ -61,11 +61,11 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Cache the embedding model (about 220 MB)
+      - name: Cache the embedding model and the re-ranker (about 220 MB + 570 MB)
         uses: actions/cache@v4
         with:
           path: /tmp/fastembed_cache
-          key: fastembed-paraphrase-multilingual-minilm-l12-v2
+          key: fastembed-minilm-l12-v2-and-bge-reranker-v2-m3-int8
       - run: psql -h 127.0.0.1 -p 5433 -U postgres -d ragh -v ON_ERROR_STOP=1 -f db/init/001_schema.sql
       - name: Semantic tests, hard gate and quality ratchet
         run: python -m pytest -q -m semantic

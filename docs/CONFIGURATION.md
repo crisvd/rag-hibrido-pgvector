@@ -16,6 +16,10 @@ Everything has a safe default for local development. Values below are the ones i
 | `RAGH_RRF_K` | 60 (≥ 1) | RRF constant | Higher = flatter weighting of ranks |
 | `RAGH_MIN_COVERAGE` | 0.5 (0-1] | Lexical evidence rule: share of question words that must appear | Also decides which lexical hits enter the fusion |
 | `RAGH_COSINE_HIGH` / `RAGH_COSINE_LOW` / `RAGH_MIN_MARGIN` | `0.62 / 0.44 / 0.13` for fastembed | The semantic gate (below) | **Calibrated per embedder**; never copy them to another model |
+| `RAGH_RERANK` | `none` | `none`, `lexical` (model-free stand-in for tests), `crossencoder` (real model) | Off by default: it did not change the answers ([RERANKING](RERANKING.md)) |
+| `RAGH_RERANK_MODEL` | `BAAI/bge-reranker-v2-m3-int8` | Cross-encoder used when `RAGH_RERANK=crossencoder` | ~0.57 GB, multilingual; check its licence before commercial use |
+| `RAGH_RERANK_POOL` | 10 (≥ k, ≤ k_each) | Passages the reranker reads | Latency is linear: ~95 ms per passage on the author's CPU |
+| `RAGH_RERANK_TIMEOUT_S` | 5 (0-60] | Past this the answer uses the first-stage order and logs `rerank_timeout` | Must exceed the model's warm latency for `rerank_pool` passages |
 | `RAGH_API_KEYS` | (none) | JSON `{"key": {"user": "...", "roles": ["employee"]}}` | Keys at least 8 characters; roles from `employee, hr, finance, admin` |
 | `RAGH_DEMO_KEYS` | unset | `1` enables four demo keys | Local demos only; the server refuses to start without either variable |
 | `RAGH_DSN_ADMIN` | `postgresql://postgres:postgres_dev@127.0.0.1:5433/...` | Superuser DSN used by one audit test and the scale experiment | Never used by the app |

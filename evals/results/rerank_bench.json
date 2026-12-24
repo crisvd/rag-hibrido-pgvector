@@ -1,0 +1,1178 @@
+{
+ "retrieval_bench@pool5": {
+  "reranker": "cross-encoder:BAAI/bge-reranker-v2-m3-int8",
+  "embedder": "fastembed",
+  "queries": 24,
+  "rerank_pool": 5,
+  "ks": [
+   1,
+   3,
+   5
+  ],
+  "first_stage": {
+   "recall@1": 0.875,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.938
+  },
+  "reranked": {
+   "recall@1": 0.958,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.979
+  },
+  "pool_ceiling": {
+   "recall@5": 1.0
+  },
+  "by_type": {
+   "first_stage": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.75,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 0.875
+    }
+   },
+   "reranked": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.917,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 0.958
+    }
+   }
+  },
+  "moved_up": [
+   "S06",
+   "S08",
+   "S10"
+  ],
+  "moved_down": [
+   "S01"
+  ],
+  "rerank_flags": [],
+  "latency_ms_median": {
+   "first_stage": 7.8,
+   "with_rerank": 480.5
+  },
+  "per_query": [
+   {
+    "id": "A01",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A02",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A03",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A04",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A05",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A06",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A07",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A08",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A09",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A10",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A11",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A12",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S01",
+    "type": "synonym",
+    "before": 1,
+    "after": 2,
+    "in_pool": true
+   },
+   {
+    "id": "S02",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S03",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S04",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S05",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S06",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S07",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S08",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S09",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S10",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S11",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S12",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   }
+  ]
+ },
+ "retrieval_bench@pool10": {
+  "reranker": "cross-encoder:BAAI/bge-reranker-v2-m3-int8",
+  "embedder": "fastembed",
+  "queries": 24,
+  "rerank_pool": 10,
+  "ks": [
+   1,
+   3,
+   5
+  ],
+  "first_stage": {
+   "recall@1": 0.875,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.938
+  },
+  "reranked": {
+   "recall@1": 0.958,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.979
+  },
+  "pool_ceiling": {
+   "recall@10": 1.0
+  },
+  "by_type": {
+   "first_stage": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.75,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 0.875
+    }
+   },
+   "reranked": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.917,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 0.958
+    }
+   }
+  },
+  "moved_up": [
+   "S06",
+   "S08",
+   "S10"
+  ],
+  "moved_down": [
+   "S01"
+  ],
+  "rerank_flags": [],
+  "latency_ms_median": {
+   "first_stage": 7.5,
+   "with_rerank": 956.6
+  },
+  "per_query": [
+   {
+    "id": "A01",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A02",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A03",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A04",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A05",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A06",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A07",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A08",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A09",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A10",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A11",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A12",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S01",
+    "type": "synonym",
+    "before": 1,
+    "after": 2,
+    "in_pool": true
+   },
+   {
+    "id": "S02",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S03",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S04",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S05",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S06",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S07",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S08",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S09",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S10",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S11",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S12",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   }
+  ]
+ },
+ "retrieval_bench@pool20": {
+  "reranker": "cross-encoder:BAAI/bge-reranker-v2-m3-int8",
+  "embedder": "fastembed",
+  "queries": 24,
+  "rerank_pool": 20,
+  "ks": [
+   1,
+   3,
+   5
+  ],
+  "first_stage": {
+   "recall@1": 0.875,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.938
+  },
+  "reranked": {
+   "recall@1": 0.958,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.979
+  },
+  "pool_ceiling": {
+   "recall@20": 1.0
+  },
+  "by_type": {
+   "first_stage": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.75,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 0.875
+    }
+   },
+   "reranked": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.917,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 0.958
+    }
+   }
+  },
+  "moved_up": [
+   "S06",
+   "S08",
+   "S10"
+  ],
+  "moved_down": [
+   "S01"
+  ],
+  "rerank_flags": [],
+  "latency_ms_median": {
+   "first_stage": 6.9,
+   "with_rerank": 2166.6
+  },
+  "per_query": [
+   {
+    "id": "A01",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A02",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A03",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A04",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A05",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A06",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A07",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A08",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A09",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A10",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A11",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "A12",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S01",
+    "type": "synonym",
+    "before": 1,
+    "after": 2,
+    "in_pool": true
+   },
+   {
+    "id": "S02",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S03",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S04",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S05",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S06",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S07",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S08",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S09",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S10",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S11",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "S12",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   }
+  ]
+ },
+ "retrieval_heldout@pool5": {
+  "reranker": "cross-encoder:BAAI/bge-reranker-v2-m3-int8",
+  "embedder": "fastembed",
+  "queries": 12,
+  "rerank_pool": 5,
+  "ks": [
+   1,
+   3,
+   5
+  ],
+  "first_stage": {
+   "recall@1": 0.75,
+   "recall@3": 0.833,
+   "recall@5": 1.0,
+   "mrr": 0.829
+  },
+  "reranked": {
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  "pool_ceiling": {
+   "recall@5": 1.0
+  },
+  "by_type": {
+   "first_stage": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.5,
+     "recall@3": 0.667,
+     "recall@5": 1.0,
+     "mrr": 0.658
+    }
+   },
+   "reranked": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  "moved_up": [
+   "Y1",
+   "Y3",
+   "Y6"
+  ],
+  "moved_down": [],
+  "rerank_flags": [],
+  "latency_ms_median": {
+   "first_stage": 6.6,
+   "with_rerank": 477.0
+  },
+  "per_query": [
+   {
+    "id": "E1",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E2",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E3",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E4",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E5",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E6",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y1",
+    "type": "synonym",
+    "before": 4,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y2",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y3",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y4",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y5",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y6",
+    "type": "synonym",
+    "before": 5,
+    "after": 1,
+    "in_pool": true
+   }
+  ]
+ },
+ "retrieval_heldout@pool10": {
+  "reranker": "cross-encoder:BAAI/bge-reranker-v2-m3-int8",
+  "embedder": "fastembed",
+  "queries": 12,
+  "rerank_pool": 10,
+  "ks": [
+   1,
+   3,
+   5
+  ],
+  "first_stage": {
+   "recall@1": 0.75,
+   "recall@3": 0.833,
+   "recall@5": 1.0,
+   "mrr": 0.829
+  },
+  "reranked": {
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  "pool_ceiling": {
+   "recall@10": 1.0
+  },
+  "by_type": {
+   "first_stage": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.5,
+     "recall@3": 0.667,
+     "recall@5": 1.0,
+     "mrr": 0.658
+    }
+   },
+   "reranked": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  "moved_up": [
+   "Y1",
+   "Y3",
+   "Y6"
+  ],
+  "moved_down": [],
+  "rerank_flags": [],
+  "latency_ms_median": {
+   "first_stage": 6.5,
+   "with_rerank": 1007.1
+  },
+  "per_query": [
+   {
+    "id": "E1",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E2",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E3",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E4",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E5",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E6",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y1",
+    "type": "synonym",
+    "before": 4,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y2",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y3",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y4",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y5",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y6",
+    "type": "synonym",
+    "before": 5,
+    "after": 1,
+    "in_pool": true
+   }
+  ]
+ },
+ "retrieval_heldout@pool20": {
+  "reranker": "cross-encoder:BAAI/bge-reranker-v2-m3-int8",
+  "embedder": "fastembed",
+  "queries": 12,
+  "rerank_pool": 20,
+  "ks": [
+   1,
+   3,
+   5
+  ],
+  "first_stage": {
+   "recall@1": 0.75,
+   "recall@3": 0.833,
+   "recall@5": 1.0,
+   "mrr": 0.829
+  },
+  "reranked": {
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  "pool_ceiling": {
+   "recall@20": 1.0
+  },
+  "by_type": {
+   "first_stage": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 0.5,
+     "recall@3": 0.667,
+     "recall@5": 1.0,
+     "mrr": 0.658
+    }
+   },
+   "reranked": {
+    "exact": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "synonym": {
+     "recall@1": 1.0,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  "moved_up": [
+   "Y1",
+   "Y3",
+   "Y6"
+  ],
+  "moved_down": [],
+  "rerank_flags": [],
+  "latency_ms_median": {
+   "first_stage": 6.6,
+   "with_rerank": 2106.6
+  },
+  "per_query": [
+   {
+    "id": "E1",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E2",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E3",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E4",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E5",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "E6",
+    "type": "exact",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y1",
+    "type": "synonym",
+    "before": 4,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y2",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y3",
+    "type": "synonym",
+    "before": 2,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y4",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y5",
+    "type": "synonym",
+    "before": 1,
+    "after": 1,
+    "in_pool": true
+   },
+   {
+    "id": "Y6",
+    "type": "synonym",
+    "before": 5,
+    "after": 1,
+    "in_pool": true
+   }
+  ]
+ }
+}

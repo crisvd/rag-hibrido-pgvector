@@ -138,6 +138,76 @@ def run_bench(pool, embedder, settings, bench: Path | None = None, k: int = 3,
     return {"k": k, "embedder": embedder.name, "queries": len(rows), "recall_at_k": table}
 
 
+def _rank_of(expected_doc: str, cands) -> int | None:
+    """1-based position of the first passage that belongs to the expected document, None if absent."""
+    for i, c in enumerate(cands, start=1):
+        if c.doc_id == expected_doc:
+            return i
+    return None
+
+
+def _ir_metrics(ranks: list[int | None], ks: tuple[int, ...]) -> dict:
+    n = len(ranks)
+    out = {f"recall@{k}": round(sum(r is not None and r <= k for r in ranks) / n, 3) for k in ks}
+    out["mrr"] = round(sum(1.0 / r for r in ranks if r is not None and r <= max(ks)) / n, 3)
+    return out
+
+
+def run_rerank_bench(pool, embedder, settings, reranker, bench: Path | None = None,
+                     ks: tuple[int, ...] = (1, 3, 5), rerank_pool: int | None = None) -> dict:
+    """Does re-ranking put the right document higher? Same queries, same first stage, with and without the reranker.
+
+    Metrics, per query (the expected document is the label; a passage counts if it belongs to that document):
+      recall@k  share of queries whose expected document is among the top k passages
+      mrr       mean of 1/rank of the first correct passage (0 if not in the top max(ks)); rewards being FIRST
+      ceiling   recall of the candidate pool itself. The reranker only reorders the pool, so this is the best it can do.
+    `rerank_pool` is fixed in advance (settings.rerank_pool, default 10) and not tuned on the file being reported."""
+    import statistics
+    import time
+
+    rows = _rows(bench or ROOT / "evals" / "retrieval_bench.csv")
+    rpool = rerank_pool or settings.rerank_pool
+    kmax = max(ks)
+    base, rer, ceil, flags_seen = [], [], [], []
+    per_query, t_base, t_rer = [], [], []
+    for r in rows:
+        qvec = embedder.embed([r["question"]])[0]
+        notes: list[str] = []
+        with authorised(pool, [r["roles"]]) as conn:
+            t0 = time.perf_counter()
+            first = search(conn, r["question"], qvec, mode="hybrid", k=kmax, k_each=settings.k_each, rrf_k=settings.rrf_k)
+            t1 = time.perf_counter()
+            second = search(conn, r["question"], qvec, mode="hybrid", k=kmax, k_each=settings.k_each, rrf_k=settings.rrf_k,
+                            reranker=reranker, rerank_pool=rpool, rerank_timeout_s=None, notes=notes)
+            t2 = time.perf_counter()
+            wide = search(conn, r["question"], qvec, mode="hybrid", k=rpool, k_each=settings.k_each, rrf_k=settings.rrf_k)
+        rb, rr, rc = (_rank_of(r["expected_doc"], x) for x in (first, second, wide))
+        base.append(rb), rer.append(rr), ceil.append(rc)
+        flags_seen += notes
+        t_base.append((t1 - t0) * 1000), t_rer.append((t2 - t1) * 1000)
+        per_query.append({"id": r["id"], "type": r["type"], "before": rb, "after": rr, "in_pool": rc is not None})
+
+    def by_type(ranks):
+        out = {}
+        for t in sorted({r["type"] for r in rows}):
+            out[t] = _ir_metrics([x for x, r in zip(ranks, rows) if r["type"] == t], ks)
+        return out
+
+    moved_up = [q["id"] for q in per_query if q["after"] and (q["before"] is None or q["after"] < q["before"])]
+    moved_down = [q["id"] for q in per_query if q["before"] and (q["after"] is None or q["after"] > q["before"])]
+    return {
+        "reranker": getattr(reranker, "name", str(reranker)), "embedder": embedder.name, "queries": len(rows),
+        "rerank_pool": rpool, "ks": list(ks),
+        "first_stage": _ir_metrics(base, ks), "reranked": _ir_metrics(rer, ks),
+        "pool_ceiling": {f"recall@{rpool}": round(sum(x is not None for x in ceil) / len(ceil), 3)},
+        "by_type": {"first_stage": by_type(base), "reranked": by_type(rer)},
+        "moved_up": moved_up, "moved_down": moved_down, "rerank_flags": sorted(set(flags_seen)),
+        "latency_ms_median": {"first_stage": round(statistics.median(t_base), 1),
+                              "with_rerank": round(statistics.median(t_rer), 1)},
+        "per_query": per_query,
+    }
+
+
 def calibrate(pool, embedder, calibration: Path | None = None) -> dict:
     """Choose the semantic gate (cosine_high, cosine_low, min_margin) on evals/calibration.csv.
 

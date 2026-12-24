@@ -53,6 +53,8 @@ class Candidate:
     coverage: float = 0.0             # share of the question's content terms present in the chunk
     matched: int = 0                  # how many distinct question terms are present
     vec_margin: float | None = None   # query-level: cosine(best passage) - cosine(best passage of ANOTHER document)
+    rerank_score: float | None = None  # cross-encoder score, only when a reranker ran (scale depends on the model)
+    fused_rank: int | None = None      # 1-based position BEFORE re-ranking, only when a reranker ran
 
     @property
     def ref(self) -> str:
@@ -129,7 +131,13 @@ def has_lexical_evidence(coverage: float, matched: int, min_coverage: float = 0.
 
 
 def search(conn, question: str, qvec: np.ndarray, *, mode: str = "hybrid", k: int = 3, k_each: int = 20,
-           rrf_k: int = 60, min_coverage: float = 0.5, filter_lexical: bool = True) -> list[Candidate]:
+           rrf_k: int = 60, min_coverage: float = 0.5, filter_lexical: bool = True,
+           reranker=None, rerank_pool: int = 10, rerank_timeout_s: float | None = None,
+           notes: list[str] | None = None) -> list[Candidate]:
+    """First-stage retrieval, then (optionally) a second-stage re-ranking of the top `rerank_pool` candidates.
+
+    `notes` is an out-parameter: when the reranker fails or times out, its flag is appended there and the first-stage
+    order is returned, so a caller can record the degradation without the return type changing."""
     lexical = lexical_search(conn, question, k_each) if mode in ("lexical", "hybrid") else []
     vector = vector_search(conn, qvec, k_each) if mode in ("vector", "hybrid") else []
     vec_margin = doc_margin(vector)
@@ -157,7 +165,8 @@ def search(conn, question: str, qvec: np.ndarray, *, mode: str = "hybrid", k: in
     else:
         scores = {r["id"]: float(r["cosine"]) for r in vector}
 
-    top = sorted(scores, key=lambda cid: (-scores[cid], cid))[:k]
+    n_top = max(k, rerank_pool) if reranker is not None else k   # the reranker needs a pool wider than the final k
+    top = sorted(scores, key=lambda cid: (-scores[cid], cid))[:n_top]
     missing = [cid for cid in top if cid not in cos]
     if missing and mode != "lexical":  # chunks found only by full-text still get a cosine, for the confidence gate
         for r in conn.execute(COSINE_FOR_IDS_SQL, (qvec, missing)).fetchall():
@@ -169,4 +178,10 @@ def search(conn, question: str, qvec: np.ndarray, *, mode: str = "hybrid", k: in
         coverage, matched = lexical_overlap(question, r["title"], r["section"], r["body"])
         out.append(Candidate(cid, r["doc_id"], r["title"], r["section"], r["body"], scores[cid],
                              lex_rank.get(cid), vec_rank.get(cid), fts.get(cid), cos.get(cid), coverage, matched, vec_margin))
-    return out
+    if reranker is not None:
+        from .rerank import rerank_candidates
+
+        out, flags = rerank_candidates(reranker, question, out, timeout_s=rerank_timeout_s)
+        if notes is not None:
+            notes.extend(flags)
+    return out[:k]

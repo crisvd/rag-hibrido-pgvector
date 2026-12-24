@@ -40,3 +40,6 @@ python -m pytest -m semantic               # 7 tests con el modelo real
 Corpus pequeño y sintético (12 documentos, 32 fragmentos); la compuerta se calibró con 53 consultas (riesgo de sobreajuste) y los sets de generalización son pequeños (cada pregunta mueve 6–8 puntos); generador extractivo (sin LLM); identidad de demostración; límite de tasa en memoria; sin metadatos de vigencia de documentos.
 
 Docs: [PRD](docs/PRD.md) · [Arquitectura](docs/architecture.md) · [Decisiones y metodología](docs/DECISIONS.md) · [Escala](docs/SCALE.md) · [Configuración](docs/CONFIGURATION.md) · [Preguntas de empresas](docs/enterprise-qa.md) · [Costos](docs/finops-costs.md) · [Riesgos](docs/risk-matrix.md) · [Uso de IA](AI-USAGE.md)
+
+
+**Re-ranking (opcional, apagado por defecto):** se probó un cross-encoder multilingüe sobre los 10 mejores fragmentos. Mejora la posición del documento correcto (recall@1 0,75 → 1,00 en el set reservado) pero **no cambia las respuestas**, porque los casos que fallan los rechaza el umbral de confianza y no un error de orden. Cuesta unos 95 ms por fragmento candidato. Detalle y límites en [docs/RERANKING.md](docs/RERANKING.md).

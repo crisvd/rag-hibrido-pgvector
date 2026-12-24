@@ -7,10 +7,11 @@ They prove the reason this project exists: hybrid retrieval answers questions th
 import pytest
 
 from ragh.config import Settings
-from ragh.evals import ROOT, calibrate, run_bench, run_eval
+from ragh.evals import ROOT, calibrate, run_bench, run_eval, run_rerank_bench
 from ragh.embeddings import FastEmbedEmbedder
 from ragh.ingest import ingest
 from ragh.pipeline import Assistant
+from ragh.rerank import CrossEncoderReranker
 
 from conftest import CORPUS
 
@@ -77,3 +78,31 @@ def test_calibration_keeps_every_clear_negative_out_and_beats_a_single_threshold
     assert rec is not None and rec["false_clear"] == 0
     assert rec["answers_kept"] >= single["answers_kept"]
     assert rec["cosine_low"] <= rec["cosine_high"]
+
+
+# ------------------------------------------------------------------------------------------ re-ranking
+@pytest.fixture(scope="module")
+def cross_encoder():
+    rr = CrossEncoderReranker()   # downloads ~0.57 GB once
+    rr.warmup()
+    return rr
+
+
+def test_reranking_does_not_lower_ranking_quality_on_either_retrieval_set(semantic, cross_encoder):
+    pool, embedder, settings, _ = semantic
+    for bench in ("retrieval_bench.csv", "retrieval_heldout.csv"):
+        r = run_rerank_bench(pool, embedder, settings, cross_encoder, ROOT / "evals" / bench, rerank_pool=10)
+        assert r["rerank_flags"] == [], r["rerank_flags"]             # the model ran on every query
+        assert r["reranked"]["mrr"] >= r["first_stage"]["mrr"], (bench, r["first_stage"], r["reranked"])
+        assert r["reranked"]["recall@5"] >= r["first_stage"]["recall@5"], bench
+
+
+def test_reranking_does_not_make_the_governed_answers_worse(semantic, cross_encoder):
+    """It is measured to leave them UNCHANGED (the bottleneck is the refusal gate, docs/RERANKING.md). This guards
+    against the opposite surprise: a reranker that leaks, or that lowers accuracy."""
+    pool, embedder, settings, plain = semantic
+    with_rr = Assistant(pool, embedder, settings, reranker=cross_encoder)
+    a, b = run_eval(plain, mode="hybrid")["metrics"], run_eval(with_rr, mode="hybrid")["metrics"]
+    assert b["leakage_cases"] == 0
+    for key in ("answer_accuracy_exact", "answer_accuracy_synonym", "refusal_correctness"):
+        assert b[key] >= a[key], (key, a[key], b[key])

@@ -16,6 +16,7 @@
 | Model download | ~220 MB, once |
 | RAM to load the model | ~0.5 GB free needed (a load failed once on a nearly full machine) |
 | Query embedding | ~5 ms |
+| Cross-encoder (optional, off by default) | ~0.57 GB download once; ~95 ms per candidate passage on the author's CPU (0.48 s for 5, 0.96 s for 10, 2.2 s for 20); the first stage takes 3-8 ms |
 | End-to-end `ask()` (hybrid, warm model, 32 chunks) | p50 14 ms, p95 16 ms |
 | `chunks` table, 32 rows | 344 kB (indexes included) |
 | Ingestion | embeds every chunk once; atomic replace of the corpus |

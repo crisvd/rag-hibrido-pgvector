@@ -19,6 +19,7 @@
 | How accurate is it? | 100% on exact-wording questions, 58-75% on synonym questions, 0 leaks in every mode | Below the 90% target for synonyms: reported openly, with causes |
 | Does it hallucinate? | The generator copies sentences from permitted passages, so it cannot invent | It can quote the wrong policy for a question the documents do not answer (hard negatives), especially in semantic modes |
 | How do you know it works? | Four labelled sets with different jobs; a hard gate and a ratchet in CI; real Postgres in CI | Small sets, synthetic corpus, 53 calibration queries: expect different numbers on real data |
+| Did you try a re-ranker? | Yes: a multilingual cross-encoder over the top 10. It moved the right document up in 6 of 36 queries and down in 1, and left the answers unchanged | The failing questions are refused by the confidence gate, not mis-ranked; it costs ~0.1 s per candidate. Off by default ([RERANKING](RERANKING.md)) |
 | What happens when it is unsure? | It refuses and hands off to a person | The gate is calibrated per embedding model; changing the model requires recalibration |
 
 ## Operations and cost

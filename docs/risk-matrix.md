@@ -19,6 +19,8 @@
 | R13 | Outdated policy answered as current | 3 | 3 | 9 | **Not implemented** (owner and review date per document) | PRD open question | 9 |
 | R14 | Silent loss of an index setting on old pgvector | 2 | 3 | 6 | Startup check ≥ 0.8 | Test | 1 |
 | R15 | Model unavailable or out of memory | 2 | 2 | 4 | Load failure is explicit; documented RAM need | Observed once | 3 |
+| R16 | Re-ranker drawn to a passage that shares words but not meaning (S01: "días libres" ranked vacations above the marriage leave) | 3 | 2 | 6 | Off by default; document-level metric limit disclosed; first-stage order kept as fallback | `docs/RERANKING.md` | 4 |
+| R17 | Re-ranker latency or failure slows or blocks answers (≈95 ms per passage; model 0.57 GB) | 3 | 2 | 6 | Timeout; any failure falls back to the first-stage order and is flagged in the audit log | `tests/test_rerank.py` | 2 |
 
 **Launch conditions for real use:** replace the demo identity (R3), define audit-log retention (R10/R12), implement document freshness (R13), validate on real anonymised questions (R7/R9), and add an answerability check before relying on semantic answers for adjacent questions (R6).
 

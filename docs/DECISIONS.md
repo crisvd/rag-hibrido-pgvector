@@ -30,7 +30,7 @@ The CI gate has two layers:
 ## ADR-2: Hybrid retrieval with Reciprocal Rank Fusion
 **Chosen:** Postgres full-text (Spanish, `unaccent`) and pgvector cosine; fused with RRF (`k = 60`).
 **Why:** the two channels fail differently: full-text is exact but blind to synonyms (42-50% recall on synonym questions); vectors understand meaning but are fuzzier. RRF combines rankings using positions only, so it does not need comparable scores.
-**Alternatives:** weighted score fusion (needs score calibration), reranker (adds a model; listed under next steps).
+**Alternatives:** weighted score fusion (needs score calibration), reranker (a second stage, added later: see ADR-11 and [RERANKING](RERANKING.md)).
 **Evidence:** `ragh bench`; `tests/test_unit.py` (RRF formula, agreement between rankers wins).
 
 ## ADR-3: The lexical channel only joins the fusion with evidence
@@ -72,11 +72,17 @@ The CI gate has two layers:
 ## ADR-10: Fail closed
 No identity ⇒ no rows. Invalid roles never reach SQL. Constant-time key comparison. The audit write is part of the request: if it fails, the request fails (no audit, no answer). The API answers 401 identically for a missing and a wrong key.
 
+## ADR-11: A cross-encoder re-ranking stage, optional and off by default
+**Chosen:** after RRF, optionally re-score the top `rerank_pool` (10) passages with a multilingual cross-encoder and take the top `k`. Any failure (missing model, error, garbage, timeout) falls back to the first-stage order and writes a flag to the audit log. It sits behind Row-Level Security, so it can reorder permitted passages but cannot add one.
+**Why off by default:** on 36 queries it moved the right document up in 6 and down in 1 (recall@1 0.75 -> 1.00 on the held-out set), at about 95 ms per candidate passage, and it **left the end-to-end answers unchanged**: the failing synonym questions are refused by the confidence gate, not mis-ranked. Paying 0.5-2 s per question for no change in answers is not a default.
+**Alternative probed, not adopted:** using the cross-encoder score as the gate. AUROC 0.973 vs 0.893 on the calibration set, but 0.969 vs 0.969 on the held-out set, so the gain did not transfer (16 held-out rows). The gate was not changed.
+**Evidence:** `docs/RERANKING.md`, `evals/results/rerank_bench.json`, `tools/rerank_gate_probe.py`, `tests/test_rerank.py`, two `semantic` tests.
+
 ---
 
 ## What I would do next
 1. **Measure a larger embedding model** on the same sets (needs `vector(768)`), to see how much of the synonym gap is the model.
-2. **Add a cross-encoder reranker** over the top 20 before the gate.
+2. ~~Add a cross-encoder reranker~~ **Done (ADR-11):** it improves ordering and not the answers. Next: repeat the gate probe (`tools/rerank_gate_probe.py`) on a larger, real held-out set before trusting the cross-encoder score as the gate.
 3. **Answerability check** (NLI or LLM judge) for hard negatives, evaluated on `gate_heldout`.
 4. **A real corpus and real questions** (anonymised) to replace synthetic data and to re-calibrate with far more than 53 queries.
 5. **Document freshness metadata** (owner and review date) enforced at ingestion.

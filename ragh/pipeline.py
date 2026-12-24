@@ -4,7 +4,8 @@ authorisation is enforced by the DATABASE (Row-Level Security), not by Python co
     0. identity must be valid (fail closed)                      -> AuthError
     1. injection check on the question                           -> refused_injection
     2. strip PII from the question (retrieval, embedding, log)
-    3. embed + retrieve inside a transaction that declares the roles (RLS filters rows)
+    3. embed + retrieve inside a transaction that declares the roles (RLS filters rows), optionally re-rank the top
+       candidates with a cross-encoder (failure => first-stage order + audit flag)
     4. sanitise retrieved text (indirect injection); drop chunks left empty
     5. confidence gate (lexical coverage OR cosine similarity)    -> refused_no_context + hand-off
     6. generate from permitted text, with citations
@@ -66,8 +67,9 @@ def confident(cands: list[Candidate], settings: Settings, mode: str) -> bool:
 
 
 class Assistant:
-    def __init__(self, pool, embedder: Embedder, settings: Settings, generator=None):
+    def __init__(self, pool, embedder: Embedder, settings: Settings, generator=None, reranker=None):
         self.pool, self.embedder, self.settings = pool, embedder, settings
+        self.reranker = reranker
         self.generator = generator or ExtractiveGenerator()
 
     def ask(self, question: str, roles, user: str = "anonymous", mode: str | None = None) -> Answer:
@@ -82,7 +84,9 @@ class Assistant:
             qvec = self.embedder.embed([cleaned])[0]
             with authorised(self.pool, roles) as conn:
                 cands = search(conn, cleaned, qvec, mode=mode, k=self.settings.k, k_each=self.settings.k_each,
-                               rrf_k=self.settings.rrf_k, min_coverage=self.settings.min_coverage)
+                               rrf_k=self.settings.rrf_k, min_coverage=self.settings.min_coverage,
+                               reranker=self.reranker, rerank_pool=self.settings.rerank_pool,
+                               rerank_timeout_s=self.settings.rerank_timeout_s, notes=flags)
             cands, removed = sanitize(cands)
             if removed:
                 flags.append(f"injected_sentences_removed:{removed}")

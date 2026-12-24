@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 VALID_ROLES = ("employee", "hr", "finance", "admin")
 MODES = ("lexical", "vector", "hybrid")
+RERANKERS = ("none", "lexical", "crossencoder")
 
 DEFAULT_DSN_APP = "postgresql://ragh_app:ragh_app_dev@127.0.0.1:5433/ragh"
 DEFAULT_DSN_INGEST = "postgresql://ragh_ingest:ragh_ingest_dev@127.0.0.1:5433/ragh"
@@ -48,6 +49,10 @@ class Settings:
     cosine_low: float | None = None
     min_margin: float | None = None
     min_coverage: float = 0.5                      # lexical gate (same rule as rag-gobernado)
+    rerank: str = "none"                           # none | lexical (test stand-in) | crossencoder (real model)
+    rerank_model: str = "BAAI/bge-reranker-v2-m3-int8"
+    rerank_pool: int = 10                          # how many fused candidates the reranker reads (>= k)
+    rerank_timeout_s: float = 5.0                  # past this, answer with the first-stage order and flag it
     api_keys: dict = field(default_factory=dict)
 
     @property
@@ -76,6 +81,12 @@ class Settings:
             raise ConfigError("min_margin must be in [0, 1]")
         if not 0.0 < self.min_coverage <= 1.0:
             raise ConfigError("min_coverage must be in (0, 1]")
+        if self.rerank not in RERANKERS:
+            raise ConfigError(f"rerank must be one of {RERANKERS}")
+        if self.rerank != "none" and not self.k <= self.rerank_pool <= self.k_each:
+            raise ConfigError("rerank_pool must be between k and k_each")
+        if not 0.0 < self.rerank_timeout_s <= 60.0:
+            raise ConfigError("rerank_timeout_s must be in (0, 60]")
         for key, principal in self.api_keys.items():
             if not isinstance(key, str) or len(key) < 8:
                 raise ConfigError("API keys must be strings of at least 8 characters")
@@ -111,5 +122,9 @@ def load_settings(env: dict | None = None) -> Settings:
         cosine_low=opt("RAGH_COSINE_LOW"),
         min_margin=opt("RAGH_MIN_MARGIN"),
         min_coverage=float(e.get("RAGH_MIN_COVERAGE", "0.5")),
+        rerank=e.get("RAGH_RERANK", "none"),
+        rerank_model=e.get("RAGH_RERANK_MODEL", Settings.rerank_model),
+        rerank_pool=int(e.get("RAGH_RERANK_POOL", "10")),
+        rerank_timeout_s=float(e.get("RAGH_RERANK_TIMEOUT_S", "5")),
         api_keys=keys,
     ).validate()
