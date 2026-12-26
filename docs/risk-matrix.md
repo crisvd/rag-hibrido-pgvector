@@ -21,6 +21,7 @@
 | R15 | Model unavailable or out of memory | 2 | 2 | 4 | Load failure is explicit; documented RAM need | Observed once | 3 |
 | R16 | Re-ranker drawn to a passage that shares words but not meaning (S01: "días libres" ranked vacations above the marriage leave) | 3 | 2 | 6 | Off by default; document-level metric limit disclosed; first-stage order kept as fallback | `docs/RERANKING.md` | 4 |
 | R17 | Re-ranker latency or failure slows or blocks answers (≈95 ms per passage; model 0.57 GB) | 3 | 2 | 6 | Timeout; any failure falls back to the first-stage order and is flagged in the audit log | `tests/test_rerank.py` | 2 |
+| R18 | API exposed beyond the machine by a non-loopback bind (the container needs `0.0.0.0`) | 3 | 4 | 12 | Default stays `127.0.0.1`; demo keys refused on any non-loopback host; startup warning; compose publishes on `127.0.0.1`; non-root user; no secrets in the image | `test_demo_keys_are_refused_on_any_non_loopback_host`, `test_serve_binds_loopback_by_default`, run against the compose Postgres | 6 |
 
 **Launch conditions for real use:** replace the demo identity (R3), define audit-log retention (R10/R12), implement document freshness (R13), validate on real anonymised questions (R7/R9), and add an answerability check before relying on semantic answers for adjacent questions (R6).
 

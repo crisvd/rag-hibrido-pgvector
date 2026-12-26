@@ -32,9 +32,18 @@ docker compose up -d                       # Postgres 16 + pgvector (esquema, ro
 python -m ragh ingest                      # descarga el modelo (~220 MB) la primera vez
 python -m ragh ask "¿Cuánto gana como máximo un gerente?" --role employee   # rechazado
 python -m ragh ask "¿Cuánto gana como máximo un gerente?" --role hr         # respondido
-python -m pytest                           # 99 tests contra un Postgres real
+python -m pytest                           # 139 tests contra un Postgres real
 python -m pytest -m semantic               # 7 tests con el modelo real
 ```
+
+**Como contenedor:** `docker build -t rag-hibrido-pgvector .` (~520 MB, sin secretos ni modelo dentro) y
+`RAGH_API_KEYS='{"una-clave-larga": {"user": "ana", "roles": ["employee"]}}' docker compose --profile api up -d --build`.
+El servidor escucha en **127.0.0.1 por defecto** (`RAGH_HOST`, `RAGH_PORT` o `serve --host/--port`). La imagen fija `RAGH_HOST=0.0.0.0`
+porque un puerto publicado no llega a un proceso que solo escucha en el loopback del contenedor; eso solo es seguro porque el puerto se
+publica en `127.0.0.1` (el compose lo hace) o queda en una red privada. Con `-p 8000:8000` en un servidor expuesto, las claves serían la
+única barrera. Las claves de demostración se rechazan en cualquier host que no sea loopback. Corre como usuario no root. El modelo se
+descarga en el primer `/ask` (volumen `/models`); `/health` no lo necesita. Con la base de datos caída, `/health` espera hasta 30 s
+(el valor por defecto del pool) antes de fallar, así que el chequeo de la imagen la marca `unhealthy` y no devuelve un 503 rápido.
 
 ## Limitaciones
 Corpus pequeño y sintético (12 documentos, 32 fragmentos); la compuerta se calibró con 53 consultas (riesgo de sobreajuste) y los sets de generalización son pequeños (cada pregunta mueve 6–8 puntos); generador extractivo (sin LLM); identidad de demostración; límite de tasa en memoria; sin metadatos de vigencia de documentos.

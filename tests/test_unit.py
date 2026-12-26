@@ -249,3 +249,48 @@ def test_gate_takes_the_best_cosine_among_the_candidates():
     noisy_first = gate_cand(0.10, 0.30)
     good_second = Candidate(2, "d2", "T", "S", "x", 0.5, cosine=0.70, vec_margin=0.30)
     assert confident([noisy_first, good_second], s, "vector")
+
+
+# --- bind address (the container needs 0.0.0.0; the default must stay loopback) ---------------------------------------
+def test_serve_binds_loopback_by_default():
+    s = load_settings({"RAGH_EMBEDDER": "hashing", "RAGH_DEMO_KEYS": "1"})
+    assert (s.host, s.port) == ("127.0.0.1", 8000)
+
+
+def test_host_and_port_come_from_the_environment():
+    s = load_settings({"RAGH_EMBEDDER": "hashing", "RAGH_HOST": "0.0.0.0", "RAGH_PORT": "9001",
+                       "RAGH_API_KEYS": '{"a-real-looking-key-1": {"user": "u", "roles": ["employee"]}}'})
+    assert (s.host, s.port) == ("0.0.0.0", 9001)
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.20", "example.com"])
+def test_demo_keys_are_refused_on_any_non_loopback_host(host):
+    with pytest.raises(ConfigError, match="non-loopback"):
+        load_settings({"RAGH_EMBEDDER": "hashing", "RAGH_DEMO_KEYS": "1", "RAGH_HOST": host})
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "127.0.0.2", "::1", "localhost"])
+def test_demo_keys_are_allowed_on_loopback(host):
+    assert load_settings({"RAGH_EMBEDDER": "hashing", "RAGH_DEMO_KEYS": "1", "RAGH_HOST": host}).host == host
+
+
+@pytest.mark.parametrize("bad", [{"RAGH_PORT": "0"}, {"RAGH_PORT": "70000"}, {"RAGH_HOST": " "}, {"RAGH_HOST": "a b"}])
+def test_bad_bind_settings_are_rejected(bad):
+    with pytest.raises(ConfigError):
+        load_settings({"RAGH_EMBEDDER": "hashing", **bad})
+
+
+def test_is_loopback_does_not_trust_names_it_cannot_resolve():
+    from ragh.config import is_loopback
+    assert is_loopback("127.5.5.5") and is_loopback("::1") and is_loopback("localhost")
+    assert not is_loopback("0.0.0.0") and not is_loopback("::") and not is_loopback("localhost.evil.example")
+    assert not is_loopback("")
+
+
+def test_cli_serve_flags_override_and_validate(monkeypatch, capsys):
+    from ragh import cli
+    monkeypatch.setenv("RAGH_EMBEDDER", "hashing")
+    monkeypatch.setenv("RAGH_DEMO_KEYS", "1")
+    assert cli.main(["serve", "--host", "0.0.0.0"]) == 2          # demo keys + exposed host: refused before anything starts
+    assert "non-loopback" in capsys.readouterr().err
+    assert cli.main(["serve", "--port", "0"]) == 2

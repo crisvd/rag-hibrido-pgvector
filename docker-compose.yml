@@ -19,5 +19,23 @@ services:
       timeout: 3s
       retries: 20
 
+  # Optional: the API as a container.   RAGH_API_KEYS='{"<key>": {"user": "u", "roles": ["employee"]}}' docker compose --profile api up -d --build
+  # Published on 127.0.0.1 only. RAGH_HOST=0.0.0.0 is the bind INSIDE the container; the port mapping is the boundary.
+  api:
+    profiles: ["api"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      RAGH_DSN_APP: postgresql://ragh_app:ragh_app_dev@db:5432/ragh
+      RAGH_API_KEYS: ${RAGH_API_KEYS:-}      # empty => the server refuses to start; demo keys are refused on a non-loopback bind
+      RAGH_EMBEDDER: ${RAGH_EMBEDDER:-fastembed}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ragh_models:/models
+
 volumes:
   ragh_data:
+  ragh_models:

@@ -108,8 +108,24 @@ python -m ragh ask "¿Cuánto gana como máximo un gerente?" --role hr         #
 RAGH_DEMO_KEYS=1 python -m ragh serve                      # HTTP API on 127.0.0.1:8000
 ```
 
+### As a container
+
 ```bash
-python -m pytest                       # 99 tests: unit + real Postgres + API (deterministic embedder, no model)
+docker build -t rag-hibrido-pgvector .          # ~520 MB; no secrets and no embedding model inside
+RAGH_API_KEYS='{"a-long-random-key": {"user": "ana", "roles": ["employee"]}}' docker compose --profile api up -d --build
+curl http://127.0.0.1:8000/health                # {"status":"ok"}
+```
+
+The server binds **127.0.0.1 by default** (`RAGH_HOST`, `RAGH_PORT`, or `serve --host/--port`). The image sets `RAGH_HOST=0.0.0.0`
+because a published port cannot reach a process listening only on the container's own loopback. That is only safe because the
+port is *published* on `127.0.0.1` (compose does this) or sits on a private network: `-p 8000:8000` on an internet-facing host
+would expose the API with API keys as the only gate. The demo keys are refused on any non-loopback bind, and an exposed bind prints
+a warning. The container runs as a non-root user (uid 10001). The embedding model (~220 MB) is downloaded by fastembed on the first
+`/ask` into `/models` (a volume in compose); `/health` does not need it. With the database down `/health` waits up to the pool's
+30 s default before failing, so the image's health check (4 s timeout) reports `unhealthy` rather than a quick 503.
+
+```bash
+python -m pytest                       # 139 tests: unit + real Postgres + API (deterministic embedder, no model)
 python -m pytest -m semantic           # 7 tests with the real model
 python -m ragh evals --mode hybrid     # hard gate + quality ratchet (exit 1 on failure)
 python -m ragh bench --file evals/retrieval_heldout.csv

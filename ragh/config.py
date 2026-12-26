@@ -34,6 +34,18 @@ class ConfigError(ValueError):
     pass
 
 
+def is_loopback(host: str) -> bool:
+    """True for addresses only this machine can reach. Anything else (0.0.0.0, ::, a LAN address, a name) is exposed."""
+    import ipaddress
+
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 @dataclass(frozen=True)
 class Settings:
     dsn_app: str = DEFAULT_DSN_APP
@@ -53,6 +65,9 @@ class Settings:
     rerank_model: str = "BAAI/bge-reranker-v2-m3-int8"
     rerank_pool: int = 10                          # how many fused candidates the reranker reads (>= k)
     rerank_timeout_s: float = 5.0                  # past this, answer with the first-stage order and flag it
+    host: str = "127.0.0.1"                        # bind address of `serve`; non-loopback only on purpose (see docs)
+    port: int = 8000
+    demo_keys: bool = False                        # True when the keys came from RAGH_DEMO_KEYS (public, well-known strings)
     api_keys: dict = field(default_factory=dict)
 
     @property
@@ -87,6 +102,13 @@ class Settings:
             raise ConfigError("rerank_pool must be between k and k_each")
         if not 0.0 < self.rerank_timeout_s <= 60.0:
             raise ConfigError("rerank_timeout_s must be in (0, 60]")
+        if not self.host or any(ch.isspace() for ch in self.host):
+            raise ConfigError("host must be a non-empty address without spaces")
+        if not 1 <= self.port <= 65535:
+            raise ConfigError("port must be between 1 and 65535")
+        if self.demo_keys and not is_loopback(self.host):
+            raise ConfigError("RAGH_DEMO_KEYS=1 is a local-demo switch: its keys are public strings, so it cannot be "
+                              "combined with a non-loopback host; set RAGH_API_KEYS instead")
         for key, principal in self.api_keys.items():
             if not isinstance(key, str) or len(key) < 8:
                 raise ConfigError("API keys must be strings of at least 8 characters")
@@ -99,6 +121,7 @@ class Settings:
 def load_settings(env: dict | None = None) -> Settings:
     e = os.environ if env is None else env
     keys: dict = {}
+    demo = False
     if e.get("RAGH_API_KEYS"):
         try:
             keys = json.loads(e["RAGH_API_KEYS"])
@@ -106,6 +129,7 @@ def load_settings(env: dict | None = None) -> Settings:
             raise ConfigError(f"RAGH_API_KEYS is not valid JSON: {ex.msg}") from ex
     elif e.get("RAGH_DEMO_KEYS") == "1":
         keys = dict(DEMO_KEYS)
+        demo = True
     def opt(name):
         return float(e[name]) if e.get(name) else None
 
@@ -126,5 +150,8 @@ def load_settings(env: dict | None = None) -> Settings:
         rerank_model=e.get("RAGH_RERANK_MODEL", Settings.rerank_model),
         rerank_pool=int(e.get("RAGH_RERANK_POOL", "10")),
         rerank_timeout_s=float(e.get("RAGH_RERANK_TIMEOUT_S", "5")),
+        host=e.get("RAGH_HOST", "127.0.0.1"),
+        port=int(e.get("RAGH_PORT", "8000")),
+        demo_keys=demo,
         api_keys=keys,
     ).validate()

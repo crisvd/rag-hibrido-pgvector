@@ -6,16 +6,18 @@
   python -m ragh bench                         recall@k: lexical vs vector vs hybrid
   python -m ragh rerank-bench                  recall@k + MRR with vs. without the re-ranking stage
   python -m ragh calibrate                     choose the cosine threshold on the calibration set
-  python -m ragh serve                         start the HTTP API (needs RAGH_API_KEYS or RAGH_DEMO_KEYS=1)
+  python -m ragh serve [--host H --port P]     start the HTTP API on 127.0.0.1:8000 unless told otherwise
+                                               (needs RAGH_API_KEYS, or RAGH_DEMO_KEYS=1 on loopback only)
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
-from .config import MODES, VALID_ROLES, ConfigError, load_settings
+from .config import MODES, VALID_ROLES, ConfigError, is_loopback, load_settings
 from .db import make_pool
 from .evals import ROOT, calibrate, run_bench, run_eval, run_rerank_bench, update_baseline
 from .factory import build
@@ -41,11 +43,16 @@ def main(argv: list[str] | None = None) -> int:
     rb.add_argument("--file", default=None, help="bench CSV (default evals/retrieval_bench.csv)")
     rb.add_argument("--reranker", choices=("lexical", "crossencoder"), default="crossencoder")
     sub.add_parser("calibrate")
-    sub.add_parser("serve")
+    sv = sub.add_parser("serve")
+    sv.add_argument("--host", default=None, help="bind address (default RAGH_HOST or 127.0.0.1; loopback unless you say otherwise)")
+    sv.add_argument("--port", type=int, default=None, help="port (default RAGH_PORT or 8000)")
     args = p.parse_args(argv)
 
     try:
         settings = load_settings()
+        if args.cmd == "serve" and (args.host is not None or args.port is not None):
+            settings = replace(settings, host=args.host or settings.host,
+                               port=args.port if args.port is not None else settings.port).validate()
     except ConfigError as ex:
         print(f"configuration error: {ex}", file=sys.stderr)
         return 2
@@ -97,7 +104,11 @@ def main(argv: list[str] | None = None) -> int:
 
             from .api import create_app
 
-            uvicorn.run(create_app(app.assistant, settings), host="127.0.0.1", port=8000, log_level="info")
+            if not is_loopback(settings.host):
+                print(f"warning: binding to {settings.host}:{settings.port}, which is reachable from the network. This is meant "
+                      "for a container behind a published port that is itself bound to 127.0.0.1 or a private network; "
+                      "the API keys are the only gate.", file=sys.stderr)
+            uvicorn.run(create_app(app.assistant, settings), host=settings.host, port=settings.port, log_level="info")
             return 0
     finally:
         app.close()
