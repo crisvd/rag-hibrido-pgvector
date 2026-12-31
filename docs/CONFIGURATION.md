@@ -20,7 +20,7 @@ Everything has a safe default for local development. Values below are the ones i
 | `RAGH_RERANK_MODEL` | `BAAI/bge-reranker-v2-m3-int8` | Cross-encoder used when `RAGH_RERANK=crossencoder` | ~0.57 GB, multilingual; check its licence before commercial use |
 | `RAGH_RERANK_POOL` | 10 (≥ k, ≤ k_each) | Passages the reranker reads | Latency is linear: ~95 ms per passage on the author's CPU |
 | `RAGH_RERANK_TIMEOUT_S` | 5 (0-60] | Past this the answer uses the first-stage order and logs `rerank_timeout` | Must exceed the model's warm latency for `rerank_pool` passages |
-| `RAGH_API_KEYS` | (none) | JSON `{"key": {"user": "...", "roles": ["employee"]}}` | Keys at least 8 characters; roles from `employee, hr, finance, admin` |
+| `RAGH_API_KEYS` | (none) | JSON `{"key": {"user": "...", "roles": ["employee"]}}` | Keys at least 8 characters; `user` required (rate limit and audit log); roles from `employee, hr, finance, admin` |
 | `RAGH_DEMO_KEYS` | unset | `1` enables four demo keys | Local demos only; the server refuses to start without either variable, and **refuses demo keys on any non-loopback host** |
 | `RAGH_HOST` | `127.0.0.1` | Bind address of `serve` (`--host` overrides) | Non-loopback (e.g. `0.0.0.0`, which the Docker image sets) exposes the API: publish the port on `127.0.0.1` or a private network; a warning is printed |
 | `RAGH_PORT` | `8000` (1-65535) | Port of `serve` (`--port` overrides) | The image's health check reads it |

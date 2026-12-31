@@ -113,8 +113,10 @@ class Settings:
             if not isinstance(key, str) or len(key) < 8:
                 raise ConfigError("API keys must be strings of at least 8 characters")
             roles = principal.get("roles") if isinstance(principal, dict) else None
-            if not roles or any(r not in VALID_ROLES for r in roles):
+            if not isinstance(roles, list) or not roles or any(r not in VALID_ROLES for r in roles):
                 raise ConfigError(f"API key principal needs roles from {VALID_ROLES}")
+            if not isinstance(principal.get("user"), str) or not principal["user"].strip():
+                raise ConfigError("API key principal needs a non-empty user (it identifies the caller in the rate limit and the audit log)")
         return self
 
 
@@ -127,11 +129,20 @@ def load_settings(env: dict | None = None) -> Settings:
             keys = json.loads(e["RAGH_API_KEYS"])
         except json.JSONDecodeError as ex:
             raise ConfigError(f"RAGH_API_KEYS is not valid JSON: {ex.msg}") from ex
+        if not isinstance(keys, dict):
+            raise ConfigError('RAGH_API_KEYS must be a JSON object: {"key": {"user": "...", "roles": ["employee"]}}')
     elif e.get("RAGH_DEMO_KEYS") == "1":
         keys = dict(DEMO_KEYS)
         demo = True
+
+    def num(name, kind, default):
+        try:
+            return kind(e.get(name) or default)
+        except ValueError:
+            raise ConfigError(f"{name} must be a number, got {e[name]!r}") from None
+
     def opt(name):
-        return float(e[name]) if e.get(name) else None
+        return num(name, float, None) if e.get(name) else None
 
     return Settings(
         dsn_app=e.get("RAGH_DSN_APP", DEFAULT_DSN_APP),
@@ -139,19 +150,19 @@ def load_settings(env: dict | None = None) -> Settings:
         embedder=e.get("RAGH_EMBEDDER", "fastembed"),
         embed_model=e.get("RAGH_EMBED_MODEL", Settings.embed_model),
         mode=e.get("RAGH_MODE", "hybrid"),
-        k=int(e.get("RAGH_K", "3")),
-        k_each=int(e.get("RAGH_K_EACH", "20")),
-        rrf_k=int(e.get("RAGH_RRF_K", "60")),
+        k=num("RAGH_K", int, "3"),
+        k_each=num("RAGH_K_EACH", int, "20"),
+        rrf_k=num("RAGH_RRF_K", int, "60"),
         cosine_high=opt("RAGH_COSINE_HIGH"),
         cosine_low=opt("RAGH_COSINE_LOW"),
         min_margin=opt("RAGH_MIN_MARGIN"),
-        min_coverage=float(e.get("RAGH_MIN_COVERAGE", "0.5")),
+        min_coverage=num("RAGH_MIN_COVERAGE", float, "0.5"),
         rerank=e.get("RAGH_RERANK", "none"),
         rerank_model=e.get("RAGH_RERANK_MODEL", Settings.rerank_model),
-        rerank_pool=int(e.get("RAGH_RERANK_POOL", "10")),
-        rerank_timeout_s=float(e.get("RAGH_RERANK_TIMEOUT_S", "5")),
+        rerank_pool=num("RAGH_RERANK_POOL", int, "10"),
+        rerank_timeout_s=num("RAGH_RERANK_TIMEOUT_S", float, "5"),
         host=e.get("RAGH_HOST", "127.0.0.1"),
-        port=int(e.get("RAGH_PORT", "8000")),
+        port=num("RAGH_PORT", int, "8000"),
         demo_keys=demo,
         api_keys=keys,
     ).validate()

@@ -61,6 +61,7 @@ CREATE INDEX chunks_embedding_idx ON chunks USING hnsw (embedding vector_cosine_
 CREATE TABLE audit_log (
     id              bigserial PRIMARY KEY,
     ts              timestamptz NOT NULL DEFAULT now(),
+    user_id         text NOT NULL,          -- who asked: the "user" of the API key ("cli" from the command line)
     roles           text NOT NULL,
     question_masked text NOT NULL,
     decision        text NOT NULL,

@@ -30,7 +30,7 @@ sequenceDiagram
 |-------|---------|-------|
 | `documents(id, title, acl text[])` | One row per source document | `acl` constrained to the valid role names and non-empty |
 | `chunks(id, doc_id, title, section, body, acl, embedding vector(384), tsv tsvector)` | Sections of documents | `acl` copied from the document so the RLS policy is a cheap array test; `tsv` is a **generated column** (`to_tsvector('spanish', f_unaccent(...))`); GIN on `tsv` and `acl`, HNSW on `embedding` |
-| `audit_log` | One row per request | Masked question, roles, decision, mode, sources, flags, top cosine, latency. `ragh_app` may insert but not read it |
+| `audit_log` | One row per request | User (from the API key), roles, masked question, decision, mode, sources, flags, top cosine, latency. `ragh_app` may insert but not read it |
 
 ## Modules
 
@@ -41,6 +41,7 @@ sequenceDiagram
 | `embeddings.py` | `FastEmbedEmbedder` (real, semantic) and `HashingEmbedder` (deterministic, tests/CI) behind one interface |
 | `ingest.py` | Markdown + front-matter ACL → chunks → embeddings → Postgres, atomically (`TRUNCATE` + `INSERT` in one transaction), as the ingest role |
 | `retrieval.py` | Lexical, vector and hybrid (RRF) search; document-level margin; lexical evidence rule |
+| `rerank.py` | Optional second stage (`RAGH_RERANK`, off by default): cross-encoder over the top candidates, with a timeout that falls back to the first-stage order |
 | `pipeline.py` | The ordered defences and the confidence gate |
 | `generator.py` | Sanitiser for retrieved text, extractive generator, citation verification |
 | `api.py` | FastAPI app, key lookup (constant time), rate limiter |
@@ -62,6 +63,6 @@ sequenceDiagram
 
 - Identity from OIDC/JWT, groups mapped to roles; per-user quotas in a shared store.
 - ACLs synced from the document system of record; document owner and review date enforced at ingestion.
-- A cross-encoder reranker and an answerability check; a larger embedding model after measuring it.
+- An answerability check; a larger embedding model after measuring it.
 - Managed Postgres with pgvector ≥ 0.8, TLS, secrets from a manager, backups; connection pooler (PgBouncer in *transaction* mode works with `SET LOCAL`/`set_config(..., true)`).
 - Tracing and dashboards (refusal rate, hand-off queue age, latency), tamper-evident audit storage.

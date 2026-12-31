@@ -104,15 +104,15 @@ class Assistant:
                              for i, c in enumerate(cands, start=1) if f"[{i}]" in text]
                     ans = Answer("answered", text, cites, flags, mode, best.cosine)
 
-        self._audit(roles, question, ans, (time.perf_counter() - t0) * 1000)
+        self._audit(user, roles, question, ans, (time.perf_counter() - t0) * 1000)
         return ans
 
-    def _audit(self, roles, question: str, ans: Answer, latency_ms: float) -> None:
+    def _audit(self, user: str, roles, question: str, ans: Answer, latency_ms: float) -> None:
         with self.pool.connection() as conn:
             with conn.transaction():
                 conn.execute(
-                    "INSERT INTO audit_log (roles, question_masked, decision, mode, sources, flags, top_cosine, latency_ms)"
-                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                    (",".join(roles), mask_pii(question)[:500], ans.decision, ans.mode,
+                    "INSERT INTO audit_log (user_id, roles, question_masked, decision, mode, sources, flags, top_cosine, latency_ms)"
+                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    (user, ",".join(roles), mask_pii(question)[:500], ans.decision, ans.mode,
                      sorted({c["doc_id"] for c in ans.citations}), ans.flags, ans.top_cosine, round(latency_ms, 2)),
                 )

@@ -18,7 +18,7 @@ Employees (`employee`), HR (`hr`), Finance (`finance`) and administrators (`admi
 | US3 | Clients cannot choose their own role | Roles ignored in body/headers (tested) |
 | US4 | The system refuses instead of guessing | 100% correct refusals for permission, off-topic and injection cases (hard gate) |
 | US5 | Quality cannot silently regress | CI hard gate + ratchet (`baseline.json`) |
-| US6 | Every request is auditable | `audit_log` row per request with masked question; the app role cannot read or alter it |
+| US6 | Every request is auditable | `audit_log` row per request with the user, their roles and the masked question; the app role cannot read or alter it |
 | US7 | The service can be called over HTTP | FastAPI `/ask`, `/health`; 401 identical for missing/wrong key; 429 with `Retry-After` |
 | US8 | Retrieval stays complete under RLS at scale | Iterative HNSW scans enabled; startup refuses pgvector < 0.8 |
 
@@ -44,7 +44,7 @@ Employees (`employee`), HR (`hr`), Finance (`finance`) and administrators (`admi
 | Pooled connection reuse | Identity is transaction-local; the next transaction starts with none |
 
 ## 6. Out of scope (v1)
-LLM generation, real identity provider, document freshness, ACL sync, UI, multilingual corpora, reranking, large-scale evaluation.
+LLM generation, real identity provider, document freshness, ACL sync, UI, multilingual corpora, large-scale evaluation.
 
 ## 7. Rollout
 Shadow mode with the real corpus; recalibrate the gate with real, anonymised questions (100+); then one department. Roll back by disabling the service: the database is unchanged by queries.

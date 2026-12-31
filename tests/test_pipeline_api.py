@@ -74,10 +74,10 @@ def test_audit_content_via_the_ingest_free_superuser_path(assistant, pools):
     except psycopg.OperationalError:
         pytest.skip("superuser DSN not available (set RAGH_DSN_ADMIN)")
     with conn:
-        row = conn.execute("SELECT question_masked, roles, decision, sources FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
-    q, roles, decision, sources = row
+        row = conn.execute("SELECT question_masked, user_id, roles, decision, sources FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+    q, user, roles, decision, sources = row
     assert "12.345.678-5" not in q and "juan@acme.example" not in q and "[RUT]" in q and "[EMAIL]" in q
-    assert roles == "employee" and decision == "answered" and sources == ["vacaciones"]
+    assert user == "u1" and roles == "employee" and decision == "answered" and sources == ["vacaciones"]
 
 
 def test_lexical_mode_still_answers_exact_questions(assistant):

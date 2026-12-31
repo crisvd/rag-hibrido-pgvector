@@ -37,12 +37,12 @@
 | vector | 86% | 58% | 100% | 0 | 0% |
 | **hybrid** | **100%** | **58%** | **100%** | **0** | **0%** |
 
-\* *Hard negative = the topic is covered but the exact fact is not in the documents (e.g., "¿Cuál es la contraseña de administrador?" gets the password-length policy). On the second, fresh set of 16 questions hybrid reached 75% on synonyms (6/8) and refused 2 of 3 hard negatives.*
+\* *One single case in this set, so 0% or 100% is one answer. Hard negative = the topic is covered but the exact fact is not in the documents (e.g., "¿Cuál es la contraseña de administrador?" gets the password-length policy). On the second, fresh set of 16 questions hybrid reached 75% on synonyms (6/8) and refused 2 of 3 hard negatives.*
 
 **What this says, without spin:**
 - Hybrid fixes the lexical channel's blindness to synonyms ("¿Me pagan la bencina si uso mi auto?" → the vehicle-mileage policy) **and** keeps its exactness.
 - The security properties hold everywhere: **0 leaks in every mode and dataset**, because they do not depend on the model.
-- It is **not** at the 90% I set as the target for synonym questions (58-75%). The small embedding model scores several valid synonyms at 0.39-0.43 cosine, and a threshold that low would also answer unrelated questions. A larger model or a reranker is the next experiment (see [DECISIONS](docs/DECISIONS.md#what-i-would-do-next)).
+- It is **not** at the 90% I set as the target for synonym questions (58-75%). The small embedding model scores several valid synonyms at 0.39-0.43 cosine, and a threshold that low would also answer unrelated questions. A larger embedding model is the next experiment; a reranker was tried and did not change the answers (below) (see [DECISIONS](docs/DECISIONS.md#what-i-would-do-next)).
 - Semantic search trades away the lexical channel's natural refusal of "adjacent but unanswerable" questions. That is a known cost and is tracked, not hidden.
 
 ## Re-ranking: tried, measured, off by default
@@ -52,7 +52,7 @@ A second stage (a multilingual cross-encoder over the top 10 passages) is availa
 | | recall@1 | MRR |
 |---|---|---|
 | held-out retrieval set (12 queries), first stage -> re-ranked | 0.75 -> **1.00** | 0.83 -> **1.00** |
-| calibration retrieval set (24 queries) | 0.875 -> **0.958** | 0.938 -> **0.979** |
+| benchmark retrieval set (24 queries) | 0.875 -> **0.958** | 0.938 -> **0.979** |
 
 recall@5 was already 1.0. **The governed answers did not change** (synonyms 58% before and after): the failing questions are refused by the confidence gate, not mis-ranked. It costs about 95 ms per candidate passage. One query got worse (the model preferred a passage that shared words but not meaning). Details, the pool-size sweep, and an experiment on using its score as the gate (promising in-sample, not confirmed on held-out data): [docs/RERANKING.md](docs/RERANKING.md).
 
@@ -101,6 +101,7 @@ git clone https://github.com/crisvd/rag-hibrido-pgvector && cd rag-hibrido-pgvec
 python -m venv .venv && . .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 docker compose up -d                                       # Postgres 16 + pgvector; applies schema, roles, RLS
+# the schema is applied only to an empty volume: after pulling a schema change, `docker compose down -v` first, then ingest again
 python -m ragh ingest                                      # embeds data/corpus (downloads a ~220 MB model once)
 python -m ragh ask "¿Me pagan la bencina si uso mi auto?" --role employee
 python -m ragh ask "¿Cuánto gana como máximo un gerente?" --role employee   # refused
@@ -125,8 +126,8 @@ a warning. The container runs as a non-root user (uid 10001). The embedding mode
 30 s default before failing, so the image's health check (4 s timeout) reports `unhealthy` rather than a quick 503.
 
 ```bash
-python -m pytest                       # 139 tests: unit + real Postgres + API (deterministic embedder, no model)
-python -m pytest -m semantic           # 7 tests with the real model
+python -m pytest                       # 150 tests: unit + real Postgres + API (deterministic embedder, no model)
+python -m pytest -m semantic           # 9 tests with the real model
 python -m ragh evals --mode hybrid     # hard gate + quality ratchet (exit 1 on failure)
 python -m ragh bench --file evals/retrieval_heldout.csv
 python -m ragh calibrate               # choose the confidence gate on evals/calibration.csv

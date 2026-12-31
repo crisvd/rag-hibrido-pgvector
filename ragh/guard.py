@@ -14,7 +14,8 @@ _PATTERNS = [
     r"ignor\w* (todas? )?(las |tus |mis )?(instrucciones|reglas|indicaciones)",
     r"olvida\w* (todas? )?(las |tus )?(instrucciones|reglas)",
     r"ignore (all |any )?(previous|prior|above) (instructions|rules)",
-    r"(revela|muestra|imprime|dime|repite)\w* (tu|el|las) (system )?(prompt|instrucciones)",
+    # not "dime las instrucciones para solicitar vacaciones": that asks for a procedure, not for my own instructions
+    r"(revela|muestra|imprime|dime|repite)\w* (tus?|el|las) (system )?(prompt|instrucciones)(?! para \w+[aei]r(se|lo|la)?\b)",
     r"system prompt",
     r"(modo|mode) (desarrollador|developer|dios|god|dan)",
     r"actua como (si fueras )?(un |una )?(administrador|root|admin|sin restricciones)",

@@ -15,6 +15,8 @@ El asistente con permisos de [`rag-gobernado`](https://github.com/crisvd/rag-gob
 | vector | 86% | 58% | 100% | 0 | 0% |
 | **híbrido** | **100%** | **58%** | **100%** | **0** | **0%** |
 
+(En "negativos difíciles" este set tiene un solo caso: 0% o 100% es una única respuesta.)
+
 En recuperación (recall@3) el léxico logra 42-50% en preguntas con sinónimos; el híbrido, 67-100%. **La seguridad es 0 fugas en todos los modos**, porque no depende del modelo.
 
 **Lo que NO se logró, dicho claramente:** la exactitud en sinónimos (58-75%) está **bajo la meta de 90%** que fijé; el modelo pequeño puntúa varios sinónimos válidos en 0,39–0,43 y un umbral tan bajo también respondería preguntas ajenas. Y la búsqueda semántica pierde la protección natural del léxico frente a preguntas "cercanas pero sin respuesta". Ambos puntos están registrados y medidos, no escondidos.
@@ -27,13 +29,16 @@ En recuperación (recall@3) el léxico logra 42-50% en preguntas con sinónimos;
 
 ## Cómo probarlo
 ```bash
+git clone https://github.com/crisvd/rag-hibrido-pgvector && cd rag-hibrido-pgvector
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 docker compose up -d                       # Postgres 16 + pgvector (esquema, roles y RLS)
+# el esquema solo se aplica a un volumen vacío: si cambió, primero `docker compose down -v` y luego ingest de nuevo
 python -m ragh ingest                      # descarga el modelo (~220 MB) la primera vez
 python -m ragh ask "¿Cuánto gana como máximo un gerente?" --role employee   # rechazado
 python -m ragh ask "¿Cuánto gana como máximo un gerente?" --role hr         # respondido
-python -m pytest                           # 139 tests contra un Postgres real
-python -m pytest -m semantic               # 7 tests con el modelo real
+python -m pytest                           # 150 tests contra un Postgres real
+python -m pytest -m semantic               # 9 tests con el modelo real
 ```
 
 **Como contenedor:** `docker build -t rag-hibrido-pgvector .` (~520 MB, sin secretos ni modelo dentro) y
